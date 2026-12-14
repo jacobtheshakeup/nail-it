@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Plan where the nails go for your paintings, then see each nail on the real wall in AR.">
+<title>Nail It</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="0" y="0" width="32" height="32" rx="7" fill="#111"/><polyline points="9,17 16,9 23,17" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="7.5" y="15.5" width="17" height="12" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="9" r="2.6" fill="#ff2d55"/></svg>
+    <span>Nail It</span>
+  </div>
+  <div class="seg unit-toggle" role="group" aria-label="Units">
+    <button type="button" data-unit="cm" aria-pressed="true">cm</button>
+    <button type="button" data-unit="in" aria-pressed="false">in</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" data-tab="setup" aria-selected="true">Setup</button>
+  <button type="button" role="tab" data-tab="plan" aria-selected="false">Plan</button>
+  <button type="button" role="tab" data-tab="layouts" aria-selected="false">Layouts</button>
+</nav>
+
+<main>
+  <section id="tab-setup" class="tab" role="tabpanel">
+    <div class="card">
+      <h2>Wall</h2>
+      <label class="field">
+        <span class="lbl">Width between the two reference points</span>
+        <span class="inp"><input id="wall-width" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+      </label>
+      <div class="two">
+        <label class="field">
+          <span class="lbl">Left reference</span>
+          <input id="wall-left-ref" type="text" autocomplete="off" placeholder="left corner">
+        </label>
+        <label class="field">
+          <span class="lbl">Right reference</span>
+          <input id="wall-right-ref" type="text" autocomplete="off" placeholder="right corner">
+        </label>
+      </div>
+      <p class="hint">Measure along the floor between two things you can point at, for example door trim to corner. AR calibrates on these same two points.</p>
+      <label class="field">
+        <span class="lbl">Wall height <em>optional</em></span>
+        <span class="inp"><input id="wall-height" type="text" inputmode="decimal" autocomplete="off" placeholder="not set"><span class="u">cm</span></span>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>Furniture <em>optional</em></h2>
+      <label class="check">
+        <input id="furn-on" type="checkbox">
+        <span>Something stands against this wall</span>
+      </label>
+      <div id="furn-fields" hidden>
+        <label class="field">
+          <span class="lbl">Name</span>
+          <input id="furn-label" type="text" autocomplete="off" placeholder="Couch">
+        </label>
+        <div class="two">
+          <label class="field">
+            <span class="lbl">Left edge, from left reference</span>
+            <span class="inp"><input id="furn-left" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+          </label>
+          <label class="field">
+            <span class="lbl">Width</span>
+            <span class="inp"><input id="furn-width" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+          </label>
+        </div>
+        <label class="field">
+          <span class="lbl">Height of its top, from the floor</span>
+          <span class="inp"><input id="furn-top" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+        </label>
+        <p class="hint">For a couch, the top of the back. It is drawn on the plan and in AR so you can check the calibration against it.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Paintings</h2>
+      <p class="hint" id="order-hint">Listed left to right.</p>
+      <div id="paintings"></div>
+      <button type="button" id="add-painting" class="btn wide">Add painting</button>
+    </div>
+
+    <div class="card">
+      <h2>Arrangement</h2>
+      <div class="seg wide" id="arr-type" role="group" aria-label="Arrangement">
+        <button type="button" data-v="single">Single</button>
+        <button type="button" data-v="row">Row</button>
+        <button type="button" data-v="grid">Grid</button>
+        <button type="button" data-v="custom">Custom</button>
+      </div>
+      <div id="grid-fields" class="two">
+        <label class="field">
+          <span class="lbl">Rows</span>
+          <span class="inp"><input id="grid-rows" type="text" inputmode="numeric" autocomplete="off"></span>
+        </label>
+        <label class="field">
+          <span class="lbl">Columns</span>
+          <span class="inp"><input id="grid-cols" type="text" inputmode="numeric" autocomplete="off"></span>
+        </label>
+      </div>
+      <div class="two" id="gap-fields">
+        <label class="field">
+          <span class="lbl">Gap between frames</span>
+          <span class="inp"><input id="arr-gap" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+        </label>
+        <label class="field" id="rowgap-field">
+          <span class="lbl">Gap between rows</span>
+          <span class="inp"><input id="arr-rowgap" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+        </label>
+      </div>
+      <div id="align-fields">
+        <span class="lbl">Line up</span>
+        <div class="seg wide" id="arr-align" role="group" aria-label="Line up">
+          <button type="button" data-v="center">Centers</button>
+          <button type="button" data-v="top">Tops</button>
+          <button type="button" data-v="bottom">Bottoms</button>
+        </div>
+      </div>
+      <p class="hint" id="custom-hint" hidden>Custom: type the center of each painting in its card above.</p>
+
+      <h3>Position</h3>
+      <div class="seg wide" id="arr-anchor" role="group" aria-label="Position">
+        <button type="button" data-v="wall">On the wall</button>
+        <button type="button" data-v="furniture">Over furniture</button>
+      </div>
+      <div id="anchor-wall-fields">
+        <label class="field">
+          <span class="lbl">Floor to the middle of the group</span>
+          <span class="inp"><input id="arr-centery" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+        </label>
+        <button type="button" id="gallery-height" class="btn small">Use gallery height (145 cm)</button>
+        <label class="field">
+          <span class="lbl">Middle of the group, from left reference</span>
+          <span class="inp"><input id="arr-centerx" type="text" inputmode="decimal" autocomplete="off" placeholder="middle of the wall"><span class="u">cm</span></span>
+        </label>
+        <p class="hint">Leave empty to center on the wall.</p>
+      </div>
+      <div id="anchor-furn-fields" hidden>
+        <label class="field">
+          <span class="lbl">Gap from the furniture top to the bottom of the group</span>
+          <span class="inp"><input id="arr-furngap" type="text" inputmode="decimal" autocomplete="off"><span class="u">cm</span></span>
+        </label>
+        <p class="hint" id="furn-anchor-hint">The group is centered on the furniture.</p>
+      </div>
+    </div>
+
+    <button type="button" id="go-plan" class="btn primary wide big">See the plan</button>
+  </section>
+
+  <section id="tab-plan" class="tab" role="tabpanel" hidden>
+    <div id="warnings"></div>
+    <div class="card ar-card">
+      <button type="button" id="start-ar" class="btn primary wide big" disabled>Start AR</button>
+      <p id="ar-status" class="hint">Checking for AR...</p>
+      <details>
+        <summary>Before you start</summary>
+        <ul class="tips">
+          <li>Turn the lights on. AR needs light and some texture on the floor.</li>
+          <li>Make sure you can see the floor at both reference points.</li>
+          <li>Have a pencil ready. You will mark each nail on the wall.</li>
+          <li>Start about 2 m from the wall and move slowly.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="card plan-card">
+      <h2 id="plan-title">Plan</h2>
+      <div id="plan-svg"></div>
+      <p class="hint" id="plan-caption"></p>
+    </div>
+    <div class="card">
+      <h2>Nails</h2>
+      <div class="table-wrap">
+        <table id="nail-table">
+          <thead><tr><th>#</th><th>Painting</th><th>From left</th><th>Height</th><th>From right</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="table-hint">Tape backup: measure along the floor from the left reference, then straight up from the floor with a level.</p>
+      <div id="notes"></div>
+    </div>
+    <div class="card">
+      <h2>Share</h2>
+      <p class="hint">The link opens Nail It with this layout loaded.</p>
+      <div class="row-btns">
+        <button type="button" id="copy-link" class="btn">Copy link</button>
+        <button type="button" id="share-link" class="btn" hidden>Share</button>
+      </div>
+      <input id="share-url" type="text" readonly aria-label="Share link">
+    </div>
+  </section>
+
+  <section id="tab-layouts" class="tab" role="tabpanel" hidden>
+    <div class="card">
+      <h2>This layout</h2>
+      <label class="field">
+        <span class="lbl">Name</span>
+        <input id="layout-name" type="text" autocomplete="off">
+      </label>
+      <div class="row-btns">
+        <button type="button" id="save-layout" class="btn primary">Save</button>
+        <button type="button" id="new-layout" class="btn">New</button>
+        <button type="button" id="example-layout" class="btn">Example</button>
+      </div>
+      <p class="hint">Your current layout is also kept automatically on this device.</p>
+    </div>
+    <div class="card">
+      <h2>Saved</h2>
+      <ul id="saved-list" class="saved-list"></ul>
+    </div>
+    <div class="card">
+      <h2>Import and export</h2>
+      <div class="row-btns">
+        <button type="button" id="export-json" class="btn">Download JSON</button>
+        <button type="button" id="copy-json" class="btn">Copy JSON</button>
+        <label class="btn file-btn">Open file<input id="import-file" type="file" accept=".json,application/json"></label>
+      </div>
+      <label class="field">
+        <span class="lbl">Or paste JSON or a Nail It link</span>
+        <textarea id="import-text" rows="4" spellcheck="false"></textarea>
+      </label>
+      <button type="button" id="import-btn" class="btn wide">Import</button>
+    </div>
+    <div class="card">
+      <h2>Debug log</h2>
+      <p class="hint" id="env-info"></p>
+      <pre id="log-view" class="log"></pre>
+      <div class="row-btns">
+        <button type="button" id="copy-log" class="btn">Copy log</button>
+        <button type="button" id="clear-log" class="btn">Clear</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="xr-overlay" hidden>
+  <div class="xr-top xr-ui">
+    <div class="xr-status-row">
+      <span id="xr-tracking" class="pill">Starting</span>
+      <span id="xr-calib" class="pill" hidden></span>
+    </div>
+    <h2 id="xr-title">Starting AR</h2>
+    <p id="xr-body"></p>
+    <p id="xr-hint" class="xr-hint" hidden></p>
+    <p id="xr-flash" class="xr-flash" hidden></p>
+    <button type="button" id="xr-link" class="xr-linkbtn" hidden></button>
+  </div>
+  <div id="xr-crosshair" aria-hidden="true"></div>
+  <div id="xr-readout" hidden>
+    <div id="xr-readout-big"></div>
+    <div id="xr-readout-small"></div>
+    <div id="xr-readout-extra"></div>
+  </div>
+  <div class="xr-bottom xr-ui">
+    <div class="xr-actions">
+      <button type="button" id="xr-secondary" class="xbtn" hidden></button>
+      <button type="button" id="xr-primary" class="xbtn primary" hidden></button>
+    </div>
+    <div class="xr-tools">
+      <button type="button" id="xr-recal" class="xbtn small">Recalibrate</button>
+      <button type="button" id="xr-logbtn" class="xbtn small">Log</button>
+      <button type="button" id="xr-exit" class="xbtn small">Exit AR</button>
+    </div>
+  </div>
+  <pre id="xr-log" class="xr-ui log" hidden></pre>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "v": 1,
+  "name": "Row of three",
+  "unit": "cm",
+  "wall": {
+    "width": 320,
+    "height": 260,
+    "leftRef": "left corner",
+    "rightRef": "right corner"
+  },
+  "arrangement": {
+    "type": "row",
+    "gap": 8,
+    "align": "center",
+    "anchor": "wall",
+    "centerX": null,
+    "centerY": 145
+  },
+  "paintings": [
+    {
+      "label": "A",
+      "width": 50,
+      "height": 70,
+      "hanger": {
+        "type": "wire",
+        "drop": 12
+      }
+    },
+    {
+      "label": "B",
+      "width": 70,
+      "height": 90,
+      "hanger": {
+        "type": "wire",
+        "drop": 15
+      }
+    },
+    {
+      "label": "C",
+      "width": 50,
+      "height": 70,
+      "hanger": {
+        "type": "wire",
+        "drop": 12
+      }
+    }
+  ]
+}

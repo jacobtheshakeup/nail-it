@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "name": "Couch wall, 3 frames",
+  "unit": "cm",
+  "wall": { "width": 190, "leftRef": "left end of the couch", "rightRef": "right end of the couch" },
+  "furniture": { "label": "Couch", "left": 0, "width": 190, "top": 85 },
+  "arrangement": { "type": "row", "gap": 6, "align": "center", "anchor": "furniture", "furnitureGap": 22 },
+  "paintings": [
+    { "label": "Left", "width": 41.5, "height": 51.5, "hanger": { "type": "sawtooth", "drop": 12 } },
+    { "label": "Middle", "width": 41.5, "height": 51.5, "hanger": { "type": "sawtooth", "drop": 12 } },
+    { "label": "Right", "width": 41.5, "height": 51.5, "hanger": { "type": "sawtooth", "drop": 12 } }
+  ]
+}

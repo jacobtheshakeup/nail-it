@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "name": "Couch wall",
+  "unit": "cm",
+  "wall": {
+    "width": 320,
+    "leftRef": "door trim",
+    "rightRef": "corner"
+  },
+  "furniture": {
+    "label": "Couch",
+    "left": 65,
+    "width": 190,
+    "top": 85
+  },
+  "arrangement": {
+    "type": "row",
+    "gap": 8,
+    "align": "center",
+    "anchor": "furniture",
+    "centerX": null,
+    "centerY": 145,
+    "furnitureGap": 22
+  },
+  "paintings": [
+    {
+      "label": "A",
+      "width": 40,
+      "height": 50,
+      "hanger": {
+        "type": "wire",
+        "drop": 8
+      }
+    },
+    {
+      "label": "B",
+      "width": 60,
+      "height": 80,
+      "hanger": {
+        "type": "drings",
+        "drop": 10,
+        "spacing": 40
+      }
+    },
+    {
+      "label": "C",
+      "width": 40,
+      "height": 50,
+      "hanger": {
+        "type": "sawtooth",
+        "drop": 2
+      }
+    }
+  ]
+}
